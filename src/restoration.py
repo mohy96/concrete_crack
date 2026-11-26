@@ -10,6 +10,8 @@ import numpy as np
 import cv2
 
 
+
+
 # TODO: Implement median filter in NumPy
 def median_filter_numpy(img, ksize=3):
     """Median filter using NumPy only.
