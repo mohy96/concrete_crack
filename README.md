@@ -1,1 +1,42 @@
-# concrete_crack
+# Concrete Crack Segmentation — CSE281 Course Project
+
+## Problem Statement
+Segment crack pixels in concrete surface images and measure the cracked area percentage.
+A structural inspection engineer uses this pipeline to detect cracks automatically.
+
+## Dataset
+- **Source:** Concrete Crack Segmentation (Mendeley Data)
+- **Size:** 458 high-resolution images with binary crack masks
+- **License:** [Add license here]
+- **Link:** [Add dataset link here]
+
+## Primary Metric
+- **IoU** (Intersection over Union) per image between predicted and ground-truth mask
+- **Cracked area %** = crack pixels / total pixels
+
+## Final Results
+
+| Pipeline | Dev IoU (mean±std) | Test IoU (mean±std) |
+|----------|-------------------|---------------------|
+| Baseline (threshold=127) | — | — |
+| Baseline (Otsu+opening) | — | — |
+| Pipeline A | — | — |
+| Pipeline B | — | — |
+| Pipeline C | — | — |
+
+## Setup & Run
+```bash
+pip install -r requirements.txt
+python data/download.py          # download the dataset
+python src/run_pipeline.py --image path/to/image.jpg
+python app/demo.py               # launch Gradio demo
+```
+
+## Team Contributions
+| Member | Role | Files | Experiments |
+|--------|------|-------|-------------|
+| M1 | Tech Lead + Data/Baseline | pipeline.py, data.py, metrics.py | Resolution study, baselines, final 3×3 |
+| M2 | Enhancement | enhancement.py | Enhancement comparison, kernel-size |
+| M3 | Restoration + Frequency | restoration.py, frequency.py | PSNR study, spatial vs frequency |
+| M4 | Segmentation | segmentation.py | Detector & threshold studies |
+| M5 | Morphology + Evaluation | morphology.py, evaluate.py, run_pipeline.py | SE studies, failure analysis |
