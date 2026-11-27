@@ -7,8 +7,10 @@ A structural inspection engineer uses this pipeline to detect cracks automatical
 ## Dataset
 - **Source:** Concrete Crack Segmentation (Mendeley Data)
 - **Size:** 458 high-resolution images with binary crack masks
-- **License:** [Add license here]
-- **Link:** [Add dataset link here]
+- **License:** CC BY 4.0
+- **Link:** https://data.mendeley.com/datasets/jwsn7tfbrp/1
+- **DOI:** 10.17632/jwsn7tfbrp.1
+- **Contributor:** Çağlar Fırat Özgenel, Middle East Technical University
 
 ## Primary Metric
 - **IoU** (Intersection over Union) per image between predicted and ground-truth mask
@@ -18,8 +20,8 @@ A structural inspection engineer uses this pipeline to detect cracks automatical
 
 | Pipeline | Dev IoU (mean±std) | Test IoU (mean±std) |
 |----------|-------------------|---------------------|
-| Baseline (threshold=127) | — | — |
-| Baseline (Otsu+opening) | — | — |
+| Baseline (threshold=127) | 0.0056 | — |
+| Baseline (Otsu+opening) | 0.0018 | — |
 | Pipeline A | — | — |
 | Pipeline B | — | — |
 | Pipeline C | — | — |
