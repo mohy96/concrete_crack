@@ -2,8 +2,9 @@
 
 ## Concrete Crack Segmentation
 - **Source:** Mendeley Data
-- **Link:** [Add link here]
-- **License:** [Add license here]
+- **Link:** https://data.mendeley.com/datasets/jwsn7tfbrp/1
+- **License:** CC BY 4.0
+- **DOI:** 10.17632/jwsn7tfbrp.1
 - **Images:** 458 high-resolution concrete surface images
 - **Ground Truth:** Binary crack masks (white = crack, black = background)
 

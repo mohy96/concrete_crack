@@ -1,1 +1,3 @@
 run_id,date,author,pipeline,stage,method,params,seed,time_s,dev_iou
+001,2026-11-26,mohy,baseline,threshold,global_127,T=127,42,,0.0056
+002,2026-11-26,mohy,baseline,threshold,otsu_opening,k=3,42,,0.0018
