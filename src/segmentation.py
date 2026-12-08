@@ -1,41 +1,118 @@
-"""
-Edge detection, thresholding, edge linking.
-Owner: M4 (Segmentation Engineer)
+"""Segmentation module (M4).
 
-NumPy implementations required:
-  1. Sobel gradient magnitude
-  2. Otsu threshold
+Convention used everywhere in this file:
+  * input  : uint8 grayscale image, shape (H, W), values 0..255
+  * output : uint8 binary mask, values {0, 255}, crack = 255
+  * cracks are DARK on a bright background, so every threshold is *inverse*.
+  * border handling = reflect (same as OpenCV's default BORDER_REFLECT_101).
 """
 import numpy as np
 import cv2
 
 
-# TODO: Implement Sobel magnitude in NumPy
-def sobel_magnitude_numpy(img):
-    """Sobel gradient magnitude using NumPy only.
-
-    Hand-worked example on 3x3 patch.
-    Must match cv2.Sobel-based magnitude.
-    """
-    pass
-
-
-# TODO: Implement Otsu threshold in NumPy
-def otsu_threshold_numpy(img):
-    """Otsu automatic threshold using NumPy only.
-
-    Hand-worked: compute between-class variance for
-    a small histogram.
-    Must match cv2.threshold(..., THRESH_OTSU).
-    """
-    pass
+# ---------------------------------------------------------------- Sobel (NumPy)
+def sobel_gradients(gray):
+    """Return (gx, gy) using a hand-written 3x3 Sobel (correlation, like cv2.Sobel)."""
+    g = gray.astype(np.float64)
+    p = np.pad(g, 1, mode="reflect")
+    kx = np.array([[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]], dtype=np.float64)
+    ky = kx.T
+    H, W = g.shape
+    gx = np.zeros_like(g)
+    gy = np.zeros_like(g)
+    for i in range(3):
+        for j in range(3):
+            patch = p[i:i + H, j:j + W]
+            gx += kx[i, j] * patch
+            gy += ky[i, j] * patch
+    return gx, gy
 
 
-# TODO: Add these functions:
-# - roberts_magnitude(img)
-# - prewitt_magnitude(img)
-# - laplacian_edges(img)
-# - log_edges(img, sigma)
-# - global_threshold(img, T)
-# - adaptive_threshold(img, block_size, C)
-# - hough_lines(binary_img)  # if needed
+def sobel_magnitude(gray):
+    gx, gy = sobel_gradients(gray)
+    return np.sqrt(gx ** 2 + gy ** 2)
+
+
+def sobel_segment(gray):
+    """Sobel magnitude -> scale to uint8 -> Otsu (edges = 255)."""
+    mag = sobel_magnitude(gray)
+    mag8 = np.clip(mag / max(mag.max(), 1e-9) * 255, 0, 255).astype(np.uint8)
+    t = otsu_threshold(mag8)
+    return (mag8 > t).astype(np.uint8) * 255
+
+
+# ---------------------------------------------------------------- Otsu (NumPy)
+def otsu_threshold(gray):
+    """Threshold t maximising between-class variance. Classes: <=t and >t."""
+    hist = np.bincount(gray.ravel(), minlength=256).astype(np.float64)
+    p = hist / hist.sum()
+    w0 = np.cumsum(p)
+    mu = np.cumsum(p * np.arange(256))
+    mu_t = mu[-1]
+    w1 = 1.0 - w0
+    with np.errstate(divide="ignore", invalid="ignore"):
+        sigma_b = (mu_t * w0 - mu) ** 2 / (w0 * w1)
+    sigma_b = np.nan_to_num(sigma_b)
+    return int(np.argmax(sigma_b))
+
+
+# ---------------------------------------------------------------- Thresholding
+def global_threshold(gray, t=127):
+    """Fixed threshold, inverse (dark = crack)."""
+    return (gray < t).astype(np.uint8) * 255
+
+
+def otsu_segment(gray):
+    """Global Otsu, inverse (dark = crack)."""
+    return (gray <= otsu_threshold(gray)).astype(np.uint8) * 255
+
+
+def adaptive_segment(gray, block=51, C=10, method="gaussian"):
+    """Local threshold: pixel = crack if it is C levels darker than its neighbourhood."""
+    m = cv2.ADAPTIVE_THRESH_GAUSSIAN_C if method == "gaussian" else cv2.ADAPTIVE_THRESH_MEAN_C
+    block = int(block) | 1  # must be odd
+    return cv2.adaptiveThreshold(gray, 255, m, cv2.THRESH_BINARY_INV, block, C)
+
+
+def threshold_on_response(resp, percentile=95):
+    """Threshold a response map (e.g. black-hat output, where cracks are BRIGHT)
+    with Otsu; falls back to a percentile if Otsu is degenerate."""
+    r8 = np.clip(resp, 0, 255).astype(np.uint8)
+    t = otsu_threshold(r8)
+    if t == 0:
+        t = int(np.percentile(r8, percentile))
+    return (r8 > t).astype(np.uint8) * 255
+
+
+# ---------------------------------------------------------------- LoG
+def log_response(gray, sigma=2.0):
+    """Laplacian of Gaussian. Dark thin lines give a strong POSITIVE response."""
+    k = int(6 * sigma) | 1
+    blur = cv2.GaussianBlur(gray, (k, k), sigma)
+    return cv2.Laplacian(blur.astype(np.float64), cv2.CV_64F, ksize=3)
+
+
+def log_segment(gray, sigma=2.0):
+    """Keep positive LoG response (dark ridges), Otsu on the rescaled response."""
+    resp = np.clip(log_response(gray, sigma), 0, None)
+    r8 = np.clip(resp / max(resp.max(), 1e-9) * 255, 0, 255).astype(np.uint8)
+    t = otsu_threshold(r8)
+    return (r8 > t).astype(np.uint8) * 255
+
+
+# ---------------------------------------------------------------- Dispatcher
+def segment(gray, method="adaptive", **kw):
+    """Single entry point used by pipeline.py."""
+    if gray.dtype != np.uint8 or gray.ndim != 2:
+        raise ValueError("segment() expects a 2-D uint8 grayscale image")
+    if method == "global":
+        return global_threshold(gray, **kw)
+    if method == "otsu":
+        return otsu_segment(gray)
+    if method == "adaptive":
+        return adaptive_segment(gray, **kw)
+    if method == "sobel":
+        return sobel_segment(gray)
+    if method == "log":
+        return log_segment(gray, **kw)
+    raise ValueError(f"unknown method: {method}")
