@@ -1,5 +1,3 @@
-("adaptive", "adaptive", {"block": 101, "C": 30}),
-
 """M4 experiment: compare segmentation methods by per-image IoU on the DEV split only.
 
 Run from the repo root:
