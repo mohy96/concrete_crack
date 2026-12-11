@@ -2,7 +2,7 @@ import numpy as np
 import cv2
 from enhancement import clahe, black_hat, median_filter, gaussian_filter
 from restoration import median_filter_numpy
-from segmentation import segment
+from segmentation import segment, threshold_on_response
 from morphology import (opening, closing, remove_small_objects_numpy,
                         hole_filling, make_se, crack_measurement)
 
@@ -21,12 +21,11 @@ def baseline_simple(gray_img):
 
 def pipeline_a(gray_img, config=None):
     cfg = config or {}
-    clip = cfg.get("clip_limit", 2.0)
-    tile = cfg.get("tile_size", 8)
+    block = cfg.get("block", 151)
+    C = cfg.get("C", 40)
     se_size = cfg.get("se_size", 3)
 
-    enhanced = clahe(gray_img, clip_limit=clip, tile_size=tile)
-    binary = segment(enhanced, method="otsu")
+    binary = segment(gray_img, method="adaptive", block=block, C=C)
     se = make_se("rect", se_size)
     cleaned = opening(binary, se)
     return cleaned
@@ -34,15 +33,16 @@ def pipeline_a(gray_img, config=None):
 
 def pipeline_b(gray_img, config=None):
     cfg = config or {}
+    clip = cfg.get("clip_limit", 2.0)
+    tile = cfg.get("tile_size", 8)
     bh_size = cfg.get("bh_size", 15)
     med_k = cfg.get("med_k", 5)
-    block = cfg.get("block", 51)
-    C = cfg.get("C", 30)
     se_size = cfg.get("se_size", 3)
 
-    bh = black_hat(gray_img, se_size=bh_size)
+    enhanced = clahe(gray_img, clip_limit=clip, tile_size=tile)
+    bh = black_hat(enhanced, se_size=bh_size)
     smoothed = median_filter(bh, ksize=med_k)
-    binary = segment(smoothed, method="adaptive", block=block, C=C)
+    binary = threshold_on_response(smoothed)
     se = make_se("rect", se_size)
     cleaned = opening(binary, se)
     return cleaned
@@ -54,8 +54,6 @@ def pipeline_c(gray_img, config=None):
     tile = cfg.get("tile_size", 8)
     bh_size = cfg.get("bh_size", 15)
     med_k = cfg.get("med_k", 5)
-    block = cfg.get("block", 101)
-    C = cfg.get("C", 40)
     close_shape = cfg.get("close_shape", "ellipse")
     close_size = cfg.get("close_size", 7)
     min_area = cfg.get("min_area", 50)
@@ -63,7 +61,7 @@ def pipeline_c(gray_img, config=None):
     enhanced = clahe(gray_img, clip_limit=clip, tile_size=tile)
     bh = black_hat(enhanced, se_size=bh_size)
     smoothed = median_filter(bh, ksize=med_k)
-    binary = segment(smoothed, method="adaptive", block=block, C=C)
+    binary = threshold_on_response(smoothed)
     se_close = make_se(close_shape, close_size)
     closed = closing(binary, se_close)
     no_small = remove_small_objects_numpy(closed, min_area=min_area)

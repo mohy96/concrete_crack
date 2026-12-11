@@ -5,6 +5,7 @@ import cv2
 from data import load_image, load_mask, load_split, add_gaussian_noise, add_salt_pepper
 from metrics import iou
 from pipeline import pipeline_a, pipeline_b, pipeline_c, baseline_trivial, baseline_simple
+from segmentation import threshold_on_response
 
 SPLIT_PATH = os.path.join(os.path.dirname(__file__), "..", "configs", "splits.json")
 CSV_PATH = os.path.join(os.path.dirname(__file__), "experiments.csv")
@@ -13,13 +14,15 @@ SEED = 42
 
 def load_dev_set():
     split = load_split(SPLIT_PATH)
+    base = os.path.join(os.path.dirname(__file__), "..")
     pairs = []
-    for img_path in split["dev"]:
-        p = img_path.replace("\\", "/")
-        mask_path = p.replace("/Images/", "/Masks/")
-        if not os.path.exists(p) or not os.path.exists(mask_path):
+    for entry in split["dev"]:
+        img_rel, mask_rel = entry[0], entry[1]
+        ip = os.path.join(base, img_rel.replace("\\", "/"))
+        mp = os.path.join(base, mask_rel.replace("\\", "/"))
+        if not os.path.exists(ip) or not os.path.exists(mp):
             continue
-        pairs.append((p, mask_path))
+        pairs.append((ip, mp))
     return pairs
 
 
@@ -103,13 +106,16 @@ def main():
         enhanced = clahe(gray)
         bh = black_hat(enhanced, se_size=15)
         smoothed = median_filter(bh, ksize=5)
-        binary = segment(smoothed, method=seg_method, **(seg_kw or {}))
+        if seg_method == "threshold_on_response":
+            binary = threshold_on_response(smoothed)
+        else:
+            binary = segment(smoothed, method=seg_method, **(seg_kw or {}))
         se_close = make_se("ellipse", 7)
         closed = closing(binary, se_close)
         no_small = remove_small_objects_numpy(closed, min_area=50)
         return hole_filling(no_small)
 
-    for method, kw, label in [("otsu", {}, "otsu"),
+    for method, kw, label in [("threshold_on_response", {}, "otsu_on_response"),
                                ("adaptive", {"block": 101, "C": 40}, "adaptive_101_40"),
                                ("adaptive", {"block": 151, "C": 40}, "adaptive_151_40")]:
         scores_list = []
@@ -141,11 +147,9 @@ def main():
 
     print("\n=== ABLATION 1: with vs without enhancement ===")
     def pipe_no_enhance(gray, config=None):
-        from segmentation import segment
-        from morphology import closing, remove_small_objects_numpy, hole_filling, make_se
         bh = black_hat(gray, se_size=15)
         smoothed = median_filter(bh, ksize=5)
-        binary = segment(smoothed, method="adaptive", block=101, C=40)
+        binary = threshold_on_response(smoothed)
         se_close = make_se("ellipse", 7)
         closed = closing(binary, se_close)
         no_small = remove_small_objects_numpy(closed, min_area=50)
@@ -171,7 +175,7 @@ def main():
             enhanced = clahe(noisy)
             bh = black_hat(enhanced, se_size=15)
             smoothed = filt_fn(bh, ksize=5)
-            binary = segment(smoothed, method="adaptive", block=101, C=40)
+            binary = threshold_on_response(smoothed)
             se_close = make_se("ellipse", 7)
             closed = closing(binary, se_close)
             no_small = remove_small_objects_numpy(closed, min_area=50)
@@ -204,7 +208,7 @@ def main():
         enhanced = clahe(gray)
         bh = black_hat(enhanced, se_size=15)
         smoothed = median_filter(bh, ksize=5)
-        return segment(smoothed, method="adaptive", block=101, C=40)
+        return threshold_on_response(smoothed)
 
     s, t = eval_pipeline(pairs, pipe_no_morph)
     log_row(writer, nxt(), "M1", "C", "ablation", "no_morphology", "skip_morph", SEED, t, s.mean())
