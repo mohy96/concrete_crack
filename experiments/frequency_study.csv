@@ -1,0 +1,15 @@
+kind,param,filter,psnr,crack_mse,ringing
+baseline,-,none (noisy),22.167,393.543,
+frequency,D0=20,ideal,27.346,2044.225,23.148
+frequency,D0=40,ideal,28.431,903.875,22.634
+frequency,D0=80,ideal,26.611,316.849,27.185
+frequency,D0=20,butterworth,28.112,1910.629,8.556
+frequency,D0=40,butterworth,29.558,813.701,8.817
+frequency,D0=80,butterworth,27.762,267.201,11.249
+frequency,D0=20,gaussian,28.543,1700.504,0.0
+frequency,D0=40,gaussian,29.697,685.487,0.02
+frequency,D0=80,gaussian,27.121,253.394,3.133
+spatial,sigma=2.04,gaussian_blur,29.23,1671.973,
+spatial,sigma=1.02,gaussian_blur,30.009,678.171,
+spatial,sigma=0.51,gaussian_blur,26.092,241.042,
+spatial,k=3,median,28.24,553.896,
