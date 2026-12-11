@@ -25,7 +25,7 @@ def inverse_dft(fshift):
     """Inverse DFT from shifted frequency domain."""
     f_ishift = np.fft.ifftshift(fshift)
     img_back = np.fft.ifft2(f_ishift)
-    return np.abs(img_back).astype(np.uint8)
+    return np.clip(np.round(np.abs(img_back)), 0, 255).astype(np.uint8)
 
 
 def _distance_grid(shape):
