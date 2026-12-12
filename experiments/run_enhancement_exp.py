@@ -1,21 +1,21 @@
-"""M2 experiments: enhancement ablation + smoothing kernel size (DEV split only).
+"""M2 experiments: enhancement ablation + smoothing kernel size + black-hat SE size.
+DEV split only. (v2: fair comparison - the adaptive-threshold offset C is re-tuned
+for every enhancement, because M4 tuned C=40 on UN-enhanced images.)
 
 Run from the repo root:
   python experiments/run_enhancement_exp.py --limit 20     # quick try, NOT logged
   python experiments/run_enhancement_exp.py                # all dev images, logged
 
-Design (one factor at a time, everything else fixed):
-  Downstream segmentation is fixed to M4's best dev setting
-      segment(gray, "adaptive", block=151, C=40)      (cracks are dark)
-  For black-hat the cracks become BRIGHT, so the fixed downstream is
-      threshold_on_response()  (Otsu on the response map).
+Design (one factor at a time):
+  * Downstream for "dark crack" images = adaptive threshold, block=151,
+    with C chosen as the best of C_GRID on the dev images (the chosen C is logged).
+  * Black-hat makes cracks BRIGHT, so its downstream is threshold_on_response (Otsu).
   Study 1  enhancement ablation : none | hist-eq | CLAHE | black-hat(15) | median(3)
-  Study 2  smoothing kernel size: median ksize 3 / 5 / 7  (then adaptive)
-  Study 3  black-hat SE size    : 9 / 15 / 25            (then Otsu on response)
+  Study 2  smoothing kernel size: median ksize 3 / 5 / 7
+  Study 3  black-hat SE size    : 5 / 9 / 15
 
 Uses src/data.py (load_split, load_image, load_mask) and configs/splits.json.
-The TEST split is never touched. Rows are appended to experiments/experiments.csv
-(same columns as the other members).
+The TEST split is never touched. Rows are appended to experiments/experiments.csv.
 """
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -27,7 +27,8 @@ from src.data import load_split, load_image, load_mask
 from src.segmentation import segment, threshold_on_response
 from src import enhancement as E
 
-BLOCK, C = 151, 40          # M4's best dev setting (fixed for every run here)
+BLOCK = 151                  # M4's best block size (fixed)
+C_GRID = [10, 20, 30, 40, 60, 80, 100, 120]   # adaptive offsets tried for every "dark crack" method
 
 
 def iou(a, b):
@@ -52,32 +53,45 @@ def load_pair(img_path, mask_path, max_size):
     return gray, mask > 127
 
 
-# ---- the methods under test: gray -> binary mask ---------------------------
-def seg_dark(x):
-    return segment(x, "adaptive", block=BLOCK, C=C)
+# ---- enhancement steps: gray -> gray -------------------------------------
+def e_none(g):          return g
+def e_histeq(g):        return E.histogram_equalization_numpy(g)
+def e_clahe(g):         return E.clahe(g, 2.0, 8)
+def e_median(k):        return lambda g: E.median_filter(g, k)
+def e_blackhat(se):     return lambda g: E.black_hat(g, se)
 
 
-def m_none(g):            return seg_dark(g)
-def m_histeq(g):          return seg_dark(E.histogram_equalization_numpy(g))
-def m_clahe(g):           return seg_dark(E.clahe(g, 2.0, 8))
-def m_median(k):          return lambda g: seg_dark(E.median_filter(g, k))
-def m_blackhat(se):       return lambda g: threshold_on_response(E.black_hat(g, se))
-
-
-# (study, stage, label, params text, function)
+# (study, stage, label, params text, enhancement fn, crack_is_dark)
 CONFIGS = [
-    ("ablation", "enhancement", "none",        "-",       m_none),
-    ("ablation", "enhancement", "hist-eq",     "numpy",   m_histeq),
-    ("ablation", "enhancement", "clahe",       "clip=2;tile=8", m_clahe),
-    ("ablation", "enhancement", "black-hat",   "se=15",   m_blackhat(15)),
-    ("ablation", "enhancement", "median",      "k=3",     m_median(3)),
-    ("kernel",   "smoothing",   "median",      "k=3",     m_median(3)),
-    ("kernel",   "smoothing",   "median",      "k=5",     m_median(5)),
-    ("kernel",   "smoothing",   "median",      "k=7",     m_median(7)),
-    ("se-size",  "enhancement", "black-hat",   "se=9",    m_blackhat(9)),
-    ("se-size",  "enhancement", "black-hat",   "se=15",   m_blackhat(15)),
-    ("se-size",  "enhancement", "black-hat",   "se=25",   m_blackhat(25)),
+    ("ablation", "enhancement", "none",      "-",             e_none,      True),
+    ("ablation", "enhancement", "hist-eq",   "numpy",         e_histeq,    True),
+    ("ablation", "enhancement", "clahe",     "clip=2;tile=8", e_clahe,     True),
+    ("ablation", "enhancement", "black-hat", "se=15",         e_blackhat(15), False),
+    ("ablation", "enhancement", "median",    "k=3",           e_median(3), True),
+    ("kernel",   "smoothing",   "median",    "k=3",           e_median(3), True),
+    ("kernel",   "smoothing",   "median",    "k=5",           e_median(5), True),
+    ("kernel",   "smoothing",   "median",    "k=7",           e_median(7), True),
+    ("se-size",  "enhancement", "black-hat", "se=5",          e_blackhat(5),  False),
+    ("se-size",  "enhancement", "black-hat", "se=9",          e_blackhat(9),  False),
+    ("se-size",  "enhancement", "black-hat", "se=15",         e_blackhat(15), False),
 ]
+
+
+def evaluate(pairs, enh_fn, crack_is_dark):
+    """Returns (best_C or None, mean IoU, std IoU, seconds/img)."""
+    t0 = time.time()
+    enhanced = [enh_fn(g) for g, _ in pairs]
+    masks = [m for _, m in pairs]
+    if not crack_is_dark:
+        s = [iou(threshold_on_response(x), m) for x, m in zip(enhanced, masks)]
+        return None, float(np.mean(s)), float(np.std(s)), (time.time() - t0) / len(pairs)
+    best = None
+    for C in C_GRID:
+        s = [iou(segment(x, "adaptive", block=BLOCK, C=C), m) for x, m in zip(enhanced, masks)]
+        r = (float(np.mean(s)), float(np.std(s)), C)
+        if best is None or r[0] > best[0]:
+            best = r
+    return best[2], best[0], best[1], (time.time() - t0) / len(pairs)
 
 
 def main():
@@ -107,15 +121,19 @@ def main():
     if not pairs:
         sys.exit("no images loaded - check data/raw/images and data/raw/masks")
 
+    crack = np.mean([m.mean() for _, m in pairs]) * 100
+    print(f"mean crack area in the masks: {crack:.2f}%  (should be about 1-3%; "
+          f"if it is above 10%, data/raw/masks is wrong)")
+    if crack > 10:
+        sys.exit("masks look wrong (too much 'crack'): check data/raw/masks contains the BW masks")
+
     log = (not a.limit) or a.force_log
     rows = []
-    for study, stage, label, ptxt, fn in CONFIGS:
-        t0 = time.time()
-        scores = [iou(fn(g), m) for g, m in pairs]
-        dt = (time.time() - t0) / len(pairs)
-        mean, std = float(np.mean(scores)), float(np.std(scores))
-        rows.append((study, stage, label, ptxt, dt, mean))
-        print(f"[{study:8s}] {label:10s} {ptxt:14s} IoU={mean:.4f} +- {std:.4f}   {dt:.2f}s/img")
+    for study, stage, label, ptxt, fn, dark in CONFIGS:
+        C, mean, std, dt = evaluate(pairs, fn, dark)
+        ptxt_full = ptxt if C is None else f"{ptxt};C={C}" if ptxt != "-" else f"C={C}"
+        rows.append((study, stage, label, ptxt_full, dt, mean))
+        print(f"[{study:8s}] {label:10s} {ptxt_full:20s} IoU={mean:.4f} +- {std:.4f}   {dt:.2f}s/img")
 
     if not log:
         print("\n(quick try: nothing written to the CSV. Run without --limit to log.)")
