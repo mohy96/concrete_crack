@@ -93,3 +93,14 @@ seg_24,2026-12-08,M4,seg-study,segmentation,log,sigma=2.5,42,0.006,0.1673
 132,2026-12-12,M1,C,robustness,gauss_30_s42,sigma=30;seed=42,42,226.638,0.0154
 133,2026-12-12,M1,C,robustness,gauss_30_s123,sigma=30;seed=123,123,230.113,0.0154
 134,2026-12-12,M1,C,robustness,gauss_30_s7,sigma=30;seed=7,7,226.945,0.0154
+enh_01,2026-12-12,M2,enh-study,enhancement,none,ablation;C=40,42,0.043,0.5062
+enh_02,2026-12-12,M2,enh-study,enhancement,hist-eq,ablation;numpy;C=80,42,0.043,0.2101
+enh_03,2026-12-12,M2,enh-study,enhancement,clahe,ablation;clip=2;tile=8;C=60,42,0.044,0.4637
+enh_04,2026-12-12,M2,enh-study,enhancement,black-hat,ablation;se=15,42,0.002,0.4375
+enh_05,2026-12-12,M2,enh-study,enhancement,median,ablation;k=3;C=30,42,0.044,0.5126
+enh_06,2026-12-12,M2,enh-study,smoothing,median,kernel;k=3;C=30,42,0.045,0.5126
+enh_07,2026-12-12,M2,enh-study,smoothing,median,kernel;k=5;C=20,42,0.045,0.4172
+enh_08,2026-12-12,M2,enh-study,smoothing,median,kernel;k=7;C=20,42,0.049,0.3014
+enh_09,2026-12-12,M2,enh-study,enhancement,black-hat,se-size;se=5,42,0.001,0.3819
+enh_10,2026-12-12,M2,enh-study,enhancement,black-hat,se-size;se=9,42,0.001,0.4443
+enh_11,2026-12-12,M2,enh-study,enhancement,black-hat,se-size;se=15,42,0.002,0.4375
