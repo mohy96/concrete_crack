@@ -93,3 +93,15 @@ seg_24,2026-12-08,M4,seg-study,segmentation,log,sigma=2.5,42,0.006,0.1673
 132,2026-12-12,M1,C,robustness,gauss_30_s42,sigma=30;seed=42,42,226.638,0.0154
 133,2026-12-12,M1,C,robustness,gauss_30_s123,sigma=30;seed=123,123,230.113,0.0154
 134,2026-12-12,M1,C,robustness,gauss_30_s7,sigma=30;seed=7,7,226.945,0.0154
+se_m5_01,2026-12-15,M5,C,se_study,no_closing,closing=off,42,96.615,0.1554
+se_m5_02,2026-12-15,M5,C,se_study,shape_ellipse,shape=ellipse;size=7,42,97.305,0.1439
+se_m5_03,2026-12-15,M5,C,se_study,shape_rect,shape=rect;size=7,42,97.348,0.1388
+se_m5_04,2026-12-15,M5,C,se_study,shape_cross,shape=cross;size=7,42,97.056,0.1472
+se_m5_05,2026-12-15,M5,C,se_study,shape_hline,shape=hline;size=7,42,96.759,0.1465
+se_m5_06,2026-12-15,M5,C,se_study,shape_vline,shape=vline;size=7,42,96.568,0.1465
+se_m5_07,2026-12-15,M5,C,se_study,hline_size_5,shape=hline;size=5,42,97.316,0.1506
+se_m5_08,2026-12-15,M5,C,se_study,vline_size_5,shape=vline;size=5,42,97.133,0.1506
+se_m5_09,2026-12-15,M5,C,se_study,hline_size_11,shape=hline;size=11,42,96.087,0.1400
+se_m5_10,2026-12-15,M5,C,se_study,vline_size_11,shape=vline;size=11,42,92.846,0.1406
+se_m5_11,2026-12-15,M5,C,se_study,hline_size_15,shape=hline;size=15,42,96.526,0.1354
+se_m5_12,2026-12-15,M5,C,se_study,vline_size_15,shape=vline;size=15,42,95.917,0.1358
