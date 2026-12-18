@@ -21,13 +21,13 @@ def synthetic_image(seed=0, shape=(300, 400)):
 def test_stage_chain_matches_pipeline_c():
     gray = cv2.resize(synthetic_image(), (512, 512))
     ref = pipeline_c(gray, dict(DEFAULT_CONFIG))
-    result = run_pipeline(gray)
+    result = run_pipeline(gray, config=dict(DEFAULT_CONFIG), name="C")
     assert np.array_equal(result["mask"], ref)
     print("test_stage_chain_matches_pipeline_c PASSED")
 
 
 def test_outputs_and_timings():
-    result = run_pipeline(synthetic_image())
+    result = run_pipeline(synthetic_image(), config=dict(DEFAULT_CONFIG), name="C")
     expected = ["input", "clahe", "black_hat", "median", "threshold",
                 "closing", "remove_small", "fill_holes"]
     assert list(result["stages"].keys()) == expected
@@ -55,3 +55,4 @@ if __name__ == "__main__":
     test_outputs_and_timings()
     test_accepts_rgb_array_and_gray()
     print("\nAll run_pipeline tests PASSED!")
+
