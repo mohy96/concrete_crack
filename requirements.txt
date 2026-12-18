@@ -3,4 +3,11 @@ opencv-python==4.9.0.80
 scikit-image==0.22.0
 scipy==1.12.0
 matplotlib==3.8.3
-gradio>=5.0,<6
+gradio==5.50.0
+PyYAML==6.0.3
+pytest==8.3.5
+libarchive-c==5.3
+socksio==1.0.0
+reportlab==4.4.10
+pandas==2.2.3
+ipykernel==6.29.5

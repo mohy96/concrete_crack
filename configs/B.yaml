@@ -1,0 +1,12 @@
+enhancement: clahe
+clip_limit: 2.0
+tile_size: 8
+bh_size: 15
+black_hat: true
+smoothing: median
+med_k: 3
+cutoff: 40
+threshold: adaptive
+t: 35
+block: 51
+C: 10

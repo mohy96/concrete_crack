@@ -17,9 +17,11 @@ def process(image):
         gallery.append((cv2.cvtColor(img, cv2.COLOR_GRAY2RGB), name))
     gallery.append((overlay_rgb(result["stages"]["input"], result["mask"]), "overlay"))
     m = result["measurement"]
-    summary = f'Cracked area: {m["area_ratio_percent"]:.2f} %'
+    summary = f"Cracked area: {m['area_ratio_percent']:.2f} %"
     details = dict(m)
     details["timings_s"] = {k: round(v, 4) for k, v in result["timings"].items()}
+    details["preparation_time_s"] = result["preparation_time"]
+    details["measurement_time_s"] = result["measurement_time"]
     details["total_time_s"] = round(result["total_time"], 4)
     return gallery, summary, details
 
@@ -34,7 +36,7 @@ def build_demo():
             gr.JSON(label="Measurements and timings"),
         ],
         title="Concrete Crack Segmentation",
-        description="Classical image processing pipeline: CLAHE, black-hat, median, threshold, closing, small-object removal, hole filling.",
+        description="Applies the saved final classical pipeline. Educational aid only; not a structural safety decision.",
         flagging_mode="never",
     )
 

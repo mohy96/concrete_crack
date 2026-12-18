@@ -1,0 +1,2 @@
+operation,numpy_seconds,opencv_seconds,speedup,array_equal
+remove_small_objects,0.00959060003515333,0.003578700008802116,2.6799117030107125,True
