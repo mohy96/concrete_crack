@@ -1,18 +1,23 @@
-# Final pipeline configuration — filled after tuning on dev set
-pipeline: "C"
-enhancement:
-  method: "clahe"
+pipeline: C
+status: frozen
+dev_iou: 0.38611357137480656
+selection: enhancement=stretch
+run_id: 00980769
+parameters:
+  enhancement: stretch
   clip_limit: 2.0
   tile_size: 8
-smoothing:
-  method: "median"
-  kernel_size: 5
-threshold:
-  method: "adaptive"
-  block_size: 31
-  C: 5
-morphology:
-  closing_se_shape: "ellipse"
-  closing_se_size: 7
-  min_object_area: 50
-# TODO: Update values after tuning
+  bh_size: 15
+  black_hat: true
+  smoothing: median
+  med_k: 5
+  cutoff: 40
+  threshold: otsu
+  t: 35
+  block: 51
+  C: 10
+  morphology: true
+  close_shape: ellipse
+  close_size: 7
+  min_area: 50
+  fill_holes: true

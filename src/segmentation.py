@@ -52,14 +52,14 @@ def otsu_threshold(gray):
     w1 = 1.0 - w0
     with np.errstate(divide="ignore", invalid="ignore"):
         sigma_b = (mu_t * w0 - mu) ** 2 / (w0 * w1)
-    sigma_b = np.nan_to_num(sigma_b)
+    sigma_b = np.where((w0 > 1e-12) & (w1 > 1e-12), sigma_b, 0.0)
     return int(np.argmax(sigma_b))
 
 
 # ---------------------------------------------------------------- Thresholding
 def global_threshold(gray, t=127):
     """Fixed threshold, inverse (dark = crack)."""
-    return (gray < t).astype(np.uint8) * 255
+    return (gray <= t).astype(np.uint8) * 255
 
 
 def otsu_segment(gray):
@@ -70,17 +70,18 @@ def otsu_segment(gray):
 def adaptive_segment(gray, block=51, C=10, method="gaussian"):
     """Local threshold: pixel = crack if it is C levels darker than its neighbourhood."""
     m = cv2.ADAPTIVE_THRESH_GAUSSIAN_C if method == "gaussian" else cv2.ADAPTIVE_THRESH_MEAN_C
-    block = int(block) | 1  # must be odd
+    if block < 3 or block % 2 == 0:
+        raise ValueError("block must be odd and >= 3")
     return cv2.adaptiveThreshold(gray, 255, m, cv2.THRESH_BINARY_INV, block, C)
 
 
 def threshold_on_response(resp, percentile=95):
     """Threshold a response map (e.g. black-hat output, where cracks are BRIGHT)
-    with Otsu; falls back to a percentile if Otsu is degenerate."""
+    with Otsu. A threshold of zero is valid for sparse responses."""
     r8 = np.clip(resp, 0, 255).astype(np.uint8)
     t = otsu_threshold(r8)
-    if t == 0:
-        t = int(np.percentile(r8, percentile))
+    if r8.min() == r8.max():
+        return np.zeros_like(r8)
     return (r8 > t).astype(np.uint8) * 255
 
 
@@ -111,8 +112,36 @@ def segment(gray, method="adaptive", **kw):
         return otsu_segment(gray)
     if method == "adaptive":
         return adaptive_segment(gray, **kw)
+    if method in {"roberts", "prewitt", "laplacian", "line"}:
+        return edge_segment(gray, method)
     if method == "sobel":
         return sobel_segment(gray)
     if method == "log":
         return log_segment(gray, **kw)
     raise ValueError(f"unknown method: {method}")
+
+
+def edge_segment(gray, method):
+    """Threshold classical edge/line responses using bright-response Otsu."""
+    g = gray.astype(np.float64)
+    if method == "roberts":
+        kx = np.array([[1, 0], [0, -1]], np.float64)
+        ky = np.array([[0, 1], [-1, 0]], np.float64)
+    elif method == "prewitt":
+        kx = np.array([[-1, 0, 1]] * 3, np.float64)
+        ky = kx.T
+    elif method == "laplacian":
+        response = np.abs(cv2.Laplacian(g, cv2.CV_64F, ksize=1))
+    elif method == "line":
+        # Center stripe has negative weights: positive responses on dark ridges.
+        k = np.array([[1, 1, 1], [-2, -2, -2], [1, 1, 1]], np.float64)
+        diag = np.ones((3, 3)) - 3 * np.eye(3)
+        response = np.maximum.reduce([cv2.filter2D(g, -1, x)
+                                      for x in (k, k.T, diag, np.fliplr(diag))])
+        response = np.maximum(response, 0)
+    else:
+        raise ValueError(f"Unknown edge method: {method}")
+    if method in {"roberts", "prewitt"}:
+        response = np.hypot(cv2.filter2D(g, -1, kx), cv2.filter2D(g, -1, ky))
+    scaled = np.rint(response * 255 / max(response.max(), 1e-9)).astype(np.uint8)
+    return threshold_on_response(scaled)

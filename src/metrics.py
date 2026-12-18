@@ -7,6 +7,7 @@ import numpy as np
 
 def mse(a, b):
     """Mean Squared Error between two images."""
+    _same_shape(a, b)
     return np.mean((a.astype(np.float64)
                     - b.astype(np.float64)) ** 2)
 
@@ -34,6 +35,7 @@ def iou(pred, gt):
     Returns:
         IoU score in [0, 1].
     """
+    _same_shape(pred, gt)
     a = pred.astype(bool)
     b = gt.astype(bool)
     intersection = (a & b).sum()
@@ -59,3 +61,9 @@ def crack_area_ratio(mask):
 def count_error(pred_count, gt_count):
     """Absolute count error."""
     return abs(pred_count - gt_count)
+
+
+def _same_shape(a, b):
+    """Prevent accidental NumPy broadcasting or empty-image metrics."""
+    if np.shape(a) != np.shape(b) or np.size(a) == 0:
+        raise ValueError("Metrics require same-shaped nonempty arrays")

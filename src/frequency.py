@@ -25,7 +25,7 @@ def inverse_dft(fshift):
     """Inverse DFT from shifted frequency domain."""
     f_ishift = np.fft.ifftshift(fshift)
     img_back = np.fft.ifft2(f_ishift)
-    return np.clip(np.round(np.abs(img_back)), 0, 255).astype(np.uint8)
+    return np.clip(np.round(img_back.real), 0, 255).astype(np.uint8)
 
 
 def _distance_grid(shape):
@@ -62,6 +62,8 @@ def butterworth_filter_numpy(shape, D0, n, filter_type="low"):
         Filter mask (float64 array).
     """
     _check(D0, filter_type)
+    if n <= 0:
+        raise ValueError("order must be positive")
     D = _distance_grid(shape)
     low = 1.0 / (1.0 + (D / D0) ** (2 * n))
     return low if filter_type == "low" else 1.0 - low

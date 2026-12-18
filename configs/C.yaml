@@ -1,0 +1,17 @@
+enhancement: clahe
+clip_limit: 2.0
+tile_size: 8
+bh_size: 15
+black_hat: true
+smoothing: median
+med_k: 5
+cutoff: 40
+threshold: otsu
+t: 35
+block: 51
+C: 10
+morphology: true
+close_shape: ellipse
+close_size: 7
+min_area: 50
+fill_holes: true

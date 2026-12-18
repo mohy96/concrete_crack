@@ -1,29 +1,19 @@
-# Data - don't upload images to git
+# Dataset and derived cache (not source or evidence).
 data/raw/
 data/processed/
-*.png
-*.jpg
-*.jpeg
-*.tif
-*.bmp
-
-# Python
+data/*.rar
+data/*.zip
+outputs/
+.venv/
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
+.pytest_cache/
 .ipynb_checkpoints/
 *.egg-info/
 dist/
 build/
-
-# IDE
 .vscode/
 .idea/
-
-# OS
 .DS_Store
 Thumbs.db
-
-# Experiments outputs (keep CSV, ignore heavy figures)
-experiments/figures/*.png
-experiments/figures/*.jpg
+.gradio/
