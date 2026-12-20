@@ -1,0 +1,12 @@
+{
+  "dataset": "DeepCrack (official test_img/test_lab)",
+  "source": "https://github.com/yhlleo/DeepCrack",
+  "citation": "Liu et al. (2019), DeepCrack, Neurocomputing 338:139-153. DOI 10.1016/j.neucom.2019.01.036; non-commercial research/educational use.",
+  "utc": "2026-12-20T08:49:48.163449+00:00",
+  "images": 237,
+  "mean_iou": 0.3075905290622014,
+  "std_iou": 0.26508784361085996,
+  "config_sha256_lf": "b27b3da2de7fd72f4c167ef9a6c7adb51f80baf832241a698e67129db2a48e79",
+  "seconds": 16.4060746000614,
+  "no_tuning": true
+}

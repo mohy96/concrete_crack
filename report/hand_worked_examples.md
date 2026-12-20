@@ -39,3 +39,16 @@ Use 0/1 notation on paper, but stored segmentation masks are uint8 0/255.
 - Binary morphology: neutral constant border; erosion outside=foreground,
   dilation outside=background. Component connectivity is 8 in the final chain;
   holes use 4-connected background. Pixel count is not calibrated physical area.
+
+## Additional point and frequency operations
+
+- Negative transform: 8-bit input [0, 64, 255] maps to [255, 191, 0]
+  with s = 255 - r.
+- Linear stretching: input [50, 100, 150] using the observed range [50, 150]
+  maps to [0, 128, 255] (before rounding, middle = 127.5).
+- Ideal low pass with cutoff radius 1: H(0)=1, H(1)=1, H(2)=0.
+  Gaussian with radius 1: H(0)=1, H(1)=exp(-1/2)≈0.6065, H(2)≈0.1353.
+- Opening (erosion then dilation) removes a singleton when a 3×3 square
+  cannot fit inside the component. Closing (dilation then erosion) bridges
+  a one-pixel gap between wide foreground components with that SE.
+  The precise output depends on the border and connectivity convention.

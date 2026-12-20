@@ -1,0 +1,15 @@
+{
+  "utc": "2026-12-20T17:45:21.887376+00:00",
+  "audit_sha256_lf": "83731bf536b8c52f450418234304b8c1cc86177e4124cd3695139d21cb63b27a",
+  "known_development_limitation": true,
+  "loader_aligned_pairs": 166,
+  "loader_failed_pairs": 0,
+  "strict_decode_issues": [
+    {
+      "split": "dev",
+      "file": "data/raw/images/593.JPG",
+      "issue": "image file is truncated (21 bytes not processed)"
+    }
+  ],
+  "note": "Native loader shapes match; this does not independently establish pixel registration. Strict audit remains failed. Original files, split, and frozen results unchanged."
+}
