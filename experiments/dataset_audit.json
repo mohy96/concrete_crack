@@ -1,0 +1,843 @@
+{
+  "utc": "2026-12-19T17:15:05.622027+00:00",
+  "pairs": 446,
+  "files_checked": 892,
+  "issues": [
+    {
+      "split": "dev",
+      "file": "data/raw/images/383.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/555.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/363.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/446.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/560.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/496.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/463.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/580.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/427.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/460.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/449.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/360.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/454.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/529.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/425.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/415.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/384.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/588.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/359.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/407.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/550.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/372.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/382.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/589.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/483.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/487.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/567.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/412.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/466.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/447.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/546.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/574.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/433.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/477.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/374.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/358.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/428.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/564.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/582.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/591.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/369.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/485.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/542.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/571.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/456.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/442.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/406.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/426.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/577.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/533.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/472.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/566.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/444.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/544.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/385.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/543.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/475.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/403.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/551.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/423.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/402.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/482.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/453.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/556.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/493.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/586.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/410.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/470.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/590.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/409.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/431.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/561.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/452.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/364.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/365.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/469.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/563.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/476.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/457.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/581.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/583.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/572.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/575.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/434.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/565.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/437.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/527.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/362.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/553.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/490.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/532.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/549.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/479.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/370.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/517.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/579.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/506.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/534.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/361.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/541.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/548.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/593.JPG",
+      "issue": "image file is truncated (21 bytes not processed)"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/573.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/418.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/357.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/471.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/419.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/540.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/464.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/559.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/478.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/371.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/530.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/377.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/528.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/413.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/526.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/488.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "dev",
+      "file": "data/raw/images/429.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/585.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/587.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/535.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/366.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/554.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/448.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/465.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/489.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/491.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/486.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/458.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/380.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/558.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/468.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/421.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/375.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/455.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/379.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/480.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/552.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/568.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/547.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/578.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/525.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/417.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/430.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/435.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/416.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/451.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/536.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/408.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/368.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/562.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/441.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/381.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/373.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/439.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/405.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/420.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/404.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/436.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/459.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/576.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/376.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/445.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/424.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/537.JPG",
+      "issue": "Native size mismatch"
+    },
+    {
+      "split": "test",
+      "file": "data/raw/images/584.JPG",
+      "issue": "Native size mismatch"
+    }
+  ],
+  "passed": false
+}

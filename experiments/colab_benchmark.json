@@ -1,0 +1,19 @@
+{
+  "utc": "2026-12-19T18:37:23.441906+00:00",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "numpy": "1.26.4",
+  "opencv": "4.9.0",
+  "colab_detected": true,
+  "cpu_runtime_selected": true,
+  "opencv_threads": 1,
+  "images": 134,
+  "seconds": 55.997523975000036,
+  "under_600_seconds": true,
+  "includes": "disk decode, resize, full frozen method, measurement and IoU",
+  "config_sha256_lf": "b27b3da2de7fd72f4c167ef9a6c7adb51f80baf832241a698e67129db2a48e79",
+  "mean_iou": 0.3733116497852869,
+  "reference_mean_iou": 0.3733116497852869,
+  "per_image_max_abs_iou_difference": 0.0,
+  "matches_original_iou": true
+}

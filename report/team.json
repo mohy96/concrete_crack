@@ -1,7 +1,8 @@
 [
-  {"member":"Mohy (M1)","role":"Tech Lead and Data/Baselines","files":"data.py, metrics.py, pipeline.py, config.py","experiments":"Resolution, baseline, noise robustness"},
-  {"member":"M2 - confirm name","role":"Enhancement","files":"enhancement.py","experiments":"Enhancement, kernel size"},
-  {"member":"M3 - confirm name","role":"Restoration and Frequency","files":"restoration.py, frequency.py","experiments":"PSNR, cutoff, ringing"},
-  {"member":"M4 - confirm name","role":"Segmentation","files":"segmentation.py","experiments":"Detector and threshold"},
-  {"member":"Nourhan (M5)","role":"Morphology and Evaluation","files":"morphology.py, evaluate.py, run_pipeline.py, demo.py","experiments":"SE study, failure review"}
+  {"member":"Mohy (M1)","role":"Tech Lead and Data/Baselines","files":"data.py, metrics.py, pipeline.py, config.py","experiments":"Resolution, baselines, noise robustness"},
+  {"member":"Malak (M2)","role":"Image Enhancement","files":"enhancement.py","experiments":"Enhancement and kernel-size study"},
+  {"member":"Aya (M3)","role":"Restoration and Frequency","files":"restoration.py, frequency.py","experiments":"PSNR, cutoff and ringing"},
+  {"member":"Habiba (M4)","role":"Segmentation","files":"segmentation.py","experiments":"Detector and threshold comparisons"},
+  {"member":"Nourhan (M5)","role":"Morphology, Evaluation and Demo","files":"morphology.py, evaluate.py, run_pipeline.py, demo.py","experiments":"SE study, evaluation and demo"},
+  {"member":"Nadine (M5 support)","role":"Data download and deployment documentation","files":"data/download.py, M5 report and runbook (commit 4381763 / PR 19)","experiments":"Deployment preparation and synthetic verification documented; individual NumPy and real-data experiment evidence must be confirmed"}
 ]

@@ -1,4 +1,4 @@
-"""Generate a 9-page evidence-based report and PDF presentation from actual run outputs.
+"""Generate a 10-page evidence-based report and PDF presentation from actual run outputs.
 
 No invented scores are used. Missing results stop the build. Unconfirmed names and
 automated candidate failure categories are explicitly flagged for team review.
@@ -7,6 +7,7 @@ automated candidate failure categories are explicitly flagged for team review.
 import argparse
 from collections import Counter
 import csv
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -97,9 +98,59 @@ def build(exp, output, config, team_path):
     comp = read(exp / "compression.csv")
     speed = read(exp / "speed_benchmark.csv")[0]
     team = json.loads(Path(team_path).read_text())
-    draft = any("confirm" in m["member"].lower() for m in team) or any(
-        r["visual_confirmation"] == "PENDING TEAM REVIEW" for r in fail
+    team_confirmed = sum(r.get("visual_confirmation") == "TEAM CONFIRMED" for r in fail)
+    lead_confirmed = sum(r.get("visual_confirmation") == "LEAD CONFIRMED" for r in fail)
+    confirmed = team_confirmed + lead_confirmed
+    draft = any("confirm" in m["member"].lower() for m in team) or confirmed != len(fail)
+    config_text = Path(config).read_bytes().replace(b"\r\n", b"\n")
+    fingerprint = hashlib.sha256(config_text).hexdigest()
+
+    def optional_json(path):
+        return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+
+    colab = optional_json(exp / "colab_benchmark.json")
+    valid_colab = (
+        colab.get("config_sha256_lf") == fingerprint
+        and colab.get("images") == 134
+        and colab.get("colab_detected") is True
+        and colab.get("cpu_runtime_selected") is True
+        and colab.get("matches_original_iou") is True
+        and 0 < colab.get("seconds", 0) < 600
     )
+    audit = optional_json(exp / "dataset_audit.json")
+    audit_review = optional_json(exp / "dataset_audit_review.json")
+    audit_path = exp / "dataset_audit.json"
+    audit_fingerprint = (hashlib.sha256(audit_path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+                         if audit_path.is_file() else None)
+    known_limitation = (
+        audit_review.get("audit_sha256_lf") == audit_fingerprint
+        and audit_review.get("known_development_limitation") is True
+        and audit_review.get("loader_aligned_pairs") == 166
+        and audit_review.get("loader_failed_pairs") == 0
+        and audit_review.get("strict_decode_issues") == [
+            {"split": "dev", "file": "data/raw/images/593.JPG",
+             "issue": "image file is truncated (21 bytes not processed)"}
+        ]
+    )
+    external = optional_json(exp / "generalization_summary.json")
+    valid_external = (
+        external.get("config_sha256_lf") == fingerprint
+        and external.get("no_tuning") is True and external.get("images", 0) > 0
+    )
+    validation = optional_json(Path(team_path).with_name("verification.json"))
+    verified_demo = validation.get("demo_tested_unseen_and_failure") is True
+    public_url = validation.get("public_demo_url") or ""
+    public_verified = (
+        public_url.startswith("https://") and validation.get("public_demo_tested") is True
+    )
+    if not valid_colab or not (audit.get("passed") or known_limitation):
+        draft = True
+    detail = read(exp / "test_per_image.csv")
+    stage_rows = read(exp / "test_stage_times.csv")
+    stage_mean = {
+        stage: 1000 * np.mean([float(r["time_s"]) for r in stage_rows if r["stage"] == stage])
+        for stage in dict.fromkeys(r["stage"] for r in stage_rows)
+    }
     dev_by = {r["pipeline"]: r for r in dev}
     final = next(r for r in test if r["pipeline"] == "final")
     baseline = max(
@@ -111,8 +162,46 @@ def build(exp, output, config, team_path):
     common, common_n = counts.most_common(1)[0]
     related = next(r for r in fail if r["candidate_category"] == common)
     fig = exp / "figures"
-    status = "DRAFT: confirm team names and visual failure review" if draft else "Submission"
+    status = ("DRAFT: evidence review pending" if draft else
+              ("Submission evidence (live demo pending)" if not verified_demo else "Submission"))
     story = []
+    table_count = 0
+
+    # Functional diagram: actual named stage chain and binary boundary.
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import FancyBboxPatch
+    diagram = output / "pipeline_diagrams.png"
+    figure, axis = plt.subplots(figsize=(12, 3.6))
+    axis.set_xlim(0, 12)
+    axis.set_ylim(0, 3.6)
+    axis.axis("off")
+    diagram_rows = [
+        ("A", ["Gray input", "Stretch", "Otsu inverse", "Binary mask"]),
+        ("B", ["Gray input", "CLAHE +\nblack-hat", "Median", "Adaptive\nthreshold", "Binary mask"]),
+        ("C", ["Gray input", "Enhance +\nblack-hat", "Median", "Otsu", "Closing + removal\n+ fill holes"]),
+    ]
+    for idx, (name, labels) in enumerate(diagram_rows):
+        y = 2.8 - idx * 1.0
+        axis.text(0.33, y, name, ha="center", va="center", size=18, weight="bold", color="#173D55")
+        locs = np.linspace(1.5, 10.5, len(labels))
+        for j, (x, label) in enumerate(zip(locs, labels)):
+            binary = "threshold" in label or "Otsu" in label or label in (
+                "Binary mask", "Closing + removal\n+ fill holes")
+            fill = "#DEF0E9" if binary else "#E7EDF2"
+            axis.add_patch(FancyBboxPatch((x - .9, y - .30), 1.8, .6,
+                                        boxstyle="round,pad=0.02", facecolor=fill,
+                                        edgecolor="#73909B", linewidth=1))
+            axis.text(x, y, label, ha="center", va="center", fontsize=11.5, color="#173D55")
+            if j < len(labels) - 1:
+                axis.annotate("", (locs[j+1]-.92, y), (x+.92, y),
+                              arrowprops={"arrowstyle": "->", "color": "#526273"})
+    axis.text(.5, .12, "Gray blocks: uint8 0–255    Green blocks: binary uint8 0 or 255.",
+              fontsize=12, color="#526273")
+    figure.tight_layout(pad=.15)
+    figure.savefig(diagram, dpi=200, bbox_inches="tight")
+    plt.close(figure)
 
     def para(t, style="BodyProject"):
         story.append(Paragraph(escape(str(t)), STYLES[style]))
@@ -126,7 +215,10 @@ def build(exp, output, config, team_path):
     def sub(t):
         para(t, "Heading2")
 
-    def table(headers, rows, widths=None):
+    def table(headers, rows, widths=None, caption=""):
+        nonlocal table_count
+        table_count += 1
+        para(f"Table {table_count}. {caption or ' / '.join(headers)}.", "SmallProject")
         cells = [
             [Paragraph(escape(str(v)), STYLES["SmallProject"]) for v in row]
             for row in [headers] + rows
@@ -170,7 +262,7 @@ def build(exp, output, config, team_path):
         f"Mean test IoU is {num(final['mean_iou'], 4)} (SD {num(final['std_iou'], 4)}). "
         f"The difference from the stronger baseline is {delta:+.4f} IoU. "
         "The system exports binary masks, component geometry and stage timing. "
-        "Errors and reproducibility are reported alongside the results."
+        "Texture false positives are the principal observed limitation."
     )
     sub("Problem and error cost")
     para(
@@ -226,12 +318,12 @@ def build(exp, output, config, team_path):
                 num(np.mean([float(r["texture_residual_std"]) for r in analysis])),
             ],
         ],
-        [220, 270],
+        [220, 270], caption="Development image statistics",
     )
     image(
         fig / "resolution_study.png",
         "Figure 2. Controlled reduction of resolution and gray levels.",
-        225,
+        165,
     )
     for factor in ("resolution", "gray_levels"):
         group = [r for r in resolution if r["factor"] == factor]
@@ -245,6 +337,12 @@ def build(exp, output, config, team_path):
             )
         else:
             para(f"{factor}: reference IoU is zero, so no useful minimum can be inferred.")
+
+    image(
+        fig / "analysis_hist_spectrum.png",
+        "Figure 3. Crack/background histograms and centered spectra on two development examples.",
+        125,
+    )
 
     heading(3, "Methodology: inputs and baselines")
     para(
@@ -273,7 +371,7 @@ def build(exp, output, config, team_path):
                 f"Frozen architecture {cfg['pipeline']}; {cfg.get('selection', 'selected on dev')}",
             ],
         ],
-        [70, 420],
+        [70, 420], caption="Pipeline architecture and value range",
     )
     sub("Metric definitions")
     para(
@@ -281,12 +379,12 @@ def build(exp, output, config, team_path):
         "with empty/empty defined as 1. Crack area (%) = 100 x crack pixels / all pixels."
     )
     image(
-        fig / "A_stages.png",
-        "Figure 3. Pipeline A stage output, ground truth and errors.",
+        diagram,
+        "Figure 4. Block diagrams of A, B and C.",
         190,
     )
 
-    heading(4, "Methodology: enhancement and restoration")
+    heading(4, "Enhancement and filter selection")
     para(
         "Point transforms change dynamic range; histogram equalization redistributes "
         "levels. CLAHE limits local amplification while black-hat highlights dark "
@@ -297,12 +395,20 @@ def build(exp, output, config, team_path):
     )
     image(
         fig / "enhancement_histograms.png",
-        "Figure 4. Before/after enhancement histograms.",
+        "Figure 5. Before/after enhancement histograms.",
         245,
     )
     image(
+        fig / "enhancement_comparison.png",
+        "Figure 6. Spatial enhancement outputs on the same development image.", 180,
+    )
+    para("Contrast stretching was selected from the full development comparison "
+         "rather than from a single attractive image. Equalization and CLAHE may "
+         "amplify texture, which competes with thin cracks.")
+    heading(5, "Restoration and frequency-domain evidence")
+    image(
         fig / "frequency_spectrum.png",
-        "Figure 5. Centered spectra before and after Butterworth smoothing.",
+        "Figure 7. Centered spectra before and after Butterworth smoothing.",
         120,
     )
     para(
@@ -311,13 +417,21 @@ def build(exp, output, config, team_path):
         "response. Spatial and frequency Gaussian filters are compared at corresponding "
         "cutoffs. High-frequency attenuation can remove genuine crack detail."
     )
+    image(
+        fig / "restoration_salt_pepper_0.05.png",
+        "Figure 8. Restoration outputs versus the original reference (5% impulsive noise).",
+        145,
+    )
+    image(fig / "ringing.png", "Figure 9. Step-edge ringing comparison at D0 = 20.", 105)
+    para("The gradual Butterworth response reduces ringing compared with an abrupt ideal "
+         "cutoff. Median filtering rejects isolated impulses but may erase weak cracks.")
     sub("Border conventions")
     para(
         "Spatial filters use reflect-101; restoration median and order statistics replicate. "
         "Adaptive threshold replicates borders; binary morphology uses neutral outside values."
     )
 
-    heading(5, "Experiments and ablation studies")
+    heading(6, "Experiments and ablation studies")
     para(
         "The development suite logs each run ID, date, author, parameters, sample count, "
         "seed, elapsed seconds, metric mean and standard deviation. One-factor variants "
@@ -344,7 +458,7 @@ def build(exp, output, config, team_path):
     table(
         ["Study", "Highest observed run*", "Metric", "Mean", "n"],
         study_rows,
-        [105, 180, 75, 75, 55],
+        [105, 180, 75, 75, 55], caption="Best logged development comparison within each study",
     )
     para(
         "*Restoration/frequency rows pool different settings; compare rows at the same "
@@ -365,14 +479,14 @@ def build(exp, output, config, team_path):
                     ),
                 ]
             )
-    table(["Ablation factor", "Mean dev IoU"], ab, [120, 370])
+    table(["Ablation factor", "Mean dev IoU"], ab, [120, 370] , caption="One-factor ablations on development data")
     para(
         "All settings, including kernel 3/5/7, cutoff 20/40/80, three thresholds, "
         "SE sizes 3/5/7 and rect/ellipse shapes, appear in the run log. "
         "Intermediate figures expose lost detail and merged components."
     )
 
-    heading(6, "Held-out results and robustness")
+    heading(7, "Held-out results and robustness")
     table(
         ["Pipeline", "DEV IoU", "Test IoU ± SD", "Mean time (s)"],
         [
@@ -384,7 +498,7 @@ def build(exp, output, config, team_path):
             ]
             for r in test
         ],
-        [110, 105, 165, 110],
+        [110, 105, 165, 110], caption="Held-out comparison and local pipeline time",
     )
     para(
         f"Final pipeline {cfg['pipeline']}: best image {final['best_image']} "
@@ -394,50 +508,64 @@ def build(exp, output, config, team_path):
         f"Final IoU minus the stronger baseline is {delta:+.4f}. "
         "No claim of improvement is made when this value is negative."
     )
+    fine = {name: [r for r in detail if r["pipeline"] == name]
+            for name in ("baseline_trivial", "final")}
+    bp, br = (np.mean([float(r[k]) for r in fine["baseline_trivial"]])
+              for k in ("precision", "recall"))
+    fp, fr = (np.mean([float(r[k]) for r in fine["final"]])
+              for k in ("precision", "recall"))
+    pred = np.mean([float(r["pred_pct"]) for r in fine["final"]])
+    gt = np.mean([float(r["gt_pct"]) for r in fine["final"]])
+    para(f"Final precision/recall: {fp:.3f}/{fr:.3f}; trivial baseline: {bp:.3f}/{br:.3f}. "
+         f"Mean predicted area {pred:.2f}% vs reference {gt:.2f}% explains excess false positives.")
     table(
         ["Noise model", "Level", "Mean IoU", "SD across 3 seed means"],
         [
             [r["noise"], r["level"], num(r["mean_iou"], 4), num(r["std_across_seed_means"], 4)]
             for r in robust
         ],
-        [145, 95, 105, 145],
+        [145, 95, 105, 145], caption="Robustness on development data",
     )
     para(
         "Noise levels are sigma in intensity units for Gaussian and fraction of replaced "
         "pixels for salt-and-pepper. Seeds 7, 42, 123. Results are on development data."
     )
     image(
-        fig / "selected_stages.png", "Figure 6. Frozen method on a development example.", 140
+        fig / "selected_stages.png", "Figure 10. Frozen method on a development example.", 140
     )
 
-    heading(7, "Failure analysis")
+    heading(8, "Failure analysis")
     para(
         f"{len(fail)} lowest-IoU held-out examples were exported with input, all stages, "
         "ground truth, overlay and error map. White is TP, red is FP, blue is FN. "
-        "Automatic categories are candidates based on precision/recall and the change "
-        "in IoU before and after morphology; inspect each image before attributing a cause."
+        f"{confirmed}/{len(fail)} cases have an explicit review recorded "
+        f"({lead_confirmed} project lead, {team_confirmed} team). "
+        "AI-assisted visual observations are stored in the CSV; confirmation identifies "
+        "the actual reviewer and does not imply agreement by unrecorded members."
     )
     table(
-        ["Candidate category", "Cases"], [[k, v] for k, v in counts.most_common()], [370, 120]
+        ["Candidate category", "Cases"], [[k, v] for k, v in counts.most_common()], [370, 120] , caption="Distribution of lowest-IoU failure candidates"
     )
     para(
-        f"Most frequent candidate: {common} ({common_n}/{len(fail)}). Candidate stage: "
+        f"Most frequent failure candidate: {common} ({common_n}/{len(fail)}). Observed stage: "
         f"{related['candidate_stage']}. Proposed fix: {related['proposed_fix']} "
         "Any additional tuning must use development data, not these held-out examples."
     )
-    for i, row in enumerate(fail[:2], 7):
+    for i, row in enumerate(fail[:2], 11):
         image(
             exp / "failures_test" / row["panel"],
-            f"Figure {i}. {row['image']}, IoU {num(row['iou'], 4)}, {row['candidate_category']}.",
+            f"Figure {i}. {row['image']}, IoU {num(row['iou'], 4)}. "
+            f"Predicted area {num(row['pred_pct'], 2)}%, reference {num(row['gt_pct'], 2)}%.",
             180,
         )
     para(
-        "All 20 panels and per-image annotations are in experiments/failures_test/. "
-        "Team visual confirmation is explicitly recorded in failures.csv.",
+        "All 20 panels and per-image observations are in experiments/failures_test/. "
+        "Texture response appears at thresholding; closing and unrestricted hole filling "
+        "enlarge those false detections. Future changes must be tested only on development data.",
         "SmallProject",
     )
 
-    heading(8, "Deployment, validation and bonus")
+    heading(9, "Deployment, validation and bonus")
     para(
         "Run python src/run_pipeline.py --image path/to/image.jpg --out outputs. "
         "The same configuration drives the Gradio app, CLI and final evaluator. "
@@ -469,20 +597,47 @@ def build(exp, output, config, team_path):
         "Butterworth at D=D0 equals 0.5. Full derivations and matching unit tests "
         "are provided in report/hand_worked_examples.md."
     )
-    sub("Runtime and limitations")
+    sub("Runtime and verification")
     runtime_file = exp / "test_runtime.csv"
     if runtime_file.exists():
+        para(f"Local full test evaluation: {num(read(runtime_file)[0]['seconds'], 2)} s "
+             "(all methods, disk decoding and failure panels).")
+    para("Mean stage time (ms/image, final method): "
+         + ", ".join(f"{k.replace('_', ' ')} {v:.2f}" for k, v in stage_mean.items()) + ".")
+    if valid_colab:
+        para(f"Free Colab CPU: {colab['images']} images in {colab['seconds']:.2f} s; "
+             f"per-image IoU matched the original evaluation. The 600 s criterion is met.")
+    else:
+        para("Free Colab CPU: matching full-test benchmark has not yet been verified.")
+    if audit.get("passed"):
+        para("Dataset decode audit: passed on all original manifest files.")
+    elif known_limitation:
         para(
-            f"Measured full held-out evaluation wall time: {num(read(runtime_file)[0]['seconds'], 2)} s "
-            "(including all methods, loading and failure panels)."
+            "Dataset audit: 166 raw-dimension differences were accepted by the original loader "
+            "without a shape mismatch. Strict decoding still flagged one truncated development "
+            "image (593.JPG); no test files had strict decode errors. Original files, split "
+            "and numerical evidence are retained. This is a documented data limitation, "
+            "not a clean strict audit. See dataset_audit.json and dataset_audit_review.json."
         )
-    para(
-        "Per-image processing times exclude file decoding; stage time CSV separately "
-        "records preparation and measurement. The project must be benchmarked on "
-        "free Colab CPU before claiming compliance with the 10-minute requirement."
-    )
-
-    heading(9, "Limitations, ethics and contributions")
+    else:
+        para("Dataset decode audit: pending or unresolved issues; see dataset_audit.json.")
+    para("Live demo: " + ("an unseen image and a failure example were confirmed by the local reviewer."
+         if verified_demo else "application built; live verification pending."))
+    if public_verified:
+        para("Public demo tested by the team: " + public_url)
+    else:
+        para("Public deployment bonus: not yet verified.")
+    if validation.get("ci_passed") is True:
+        para("CI: team confirmed successful GitHub Actions checks.")
+    else:
+        para("CI workflow included; latest remote result not verified.")
+    if valid_external:
+        para(f"External DeepCrack test: {external['images']} images, IoU "
+             f"{external['mean_iou']:.4f} ± {external['std_iou']:.4f}; "
+             f"{external['seconds']:.2f} s, frozen method, no tuning.")
+    else:
+        para("External generalization evaluation is prepared but no score is claimed.")
+    heading(10, "Limitations, ethics and contributions")
     para(
         "Visible crack masks cannot establish depth, material strength or structural "
         "safety. Uncertain segmentation should receive human review. Dataset capture "
@@ -493,13 +648,13 @@ def build(exp, output, config, team_path):
     table(
         ["Member", "Role", "Files / experiments"],
         [[m["member"], m["role"], m["files"] + "; " + m["experiments"]] for m in team],
-        [100, 125, 265],
+        [100, 125, 265], caption="Team responsibilities and contribution evidence",
     )
     para(
-        "The contribution roles reflect the repository plan. Each member must confirm "
-        "their own work, experiments and commits. AI coding assistance was used to "
-        "review integration, propose fixes, add tests and automate report generation. "
-        "Team members must understand and validate every submitted change."
+        "Roles reflect the team assignments and available git evidence. Nadine's PR 19 "
+        "documents delivery support; additional individual NumPy and experimental work is "
+        "not asserted without evidence. AI assistance supported integration, testing, "
+        "visual review drafts and report generation. Each member must validate their work."
     )
     sub("References")
     para(
@@ -514,6 +669,10 @@ def build(exp, output, config, team_path):
         "[3] OpenCV, NumPy, SciPy and scikit-image documentation. Versions pinned "
         "in requirements.txt. Implementations and comparisons are in src/ and tests/."
     )
+
+    if valid_external:
+        para("[4] Liu et al., DeepCrack, Neurocomputing 338 (2019), pp. 139–153. "
+             "DOI 10.1016/j.neucom.2019.01.036. Educational research dataset.")
 
     def footer(c, doc):
         c.setFillColor(GREY)
@@ -564,7 +723,8 @@ def build(exp, output, config, team_path):
 
     slide_page(
         "Concrete crack segmentation",
-        ["Classical image processing for crack-pixel measurement", "Mohy and team", status],
+        ["Classical image processing for crack-pixel measurement",
+         "Mohy, Malak, Aya, Habiba, Nourhan and Nadine", status],
     )
     slide_page(
         "What the inspector needs",
@@ -590,7 +750,7 @@ def build(exp, output, config, team_path):
             "B: local contrast, smoothing, adaptive segmentation",
             "C: closing, component removal, hole filling",
         ],
-        fig / "C_stages.png",
+        diagram,
     )
     slide_page(
         "Noise and frequency studies",
@@ -634,7 +794,7 @@ def build(exp, output, config, team_path):
     ax.set_xlim(0, 1.05)
     ax.set_xlabel("Mean IoU (error bars: SD)")
     for i, v in enumerate(values):
-        ax.text(min(0.96, v + 0.02), i, f"{v:.3f}", va="center", fontsize=10)
+        ax.text(min(0.96, v + errors[i] + 0.02), i, f"{v:.3f}", va="center", fontsize=10)
     chart.tight_layout()
     chart.savefig(chart_path, dpi=160)
     plt.close(chart)
@@ -652,7 +812,7 @@ def build(exp, output, config, team_path):
         [
             f"{common}: {common_n} of {len(fail)} candidate categories",
             f"Worst IoU: {num(final['worst_iou'], 4)}",
-            "Review panels and confirm causes; develop fixes using dev only.",
+            "Thresholding selects texture. Closing and hole filling enlarge false positives.",
         ],
         exp / "failures_test" / fail[0]["panel"],
     )
@@ -662,7 +822,8 @@ def build(exp, output, config, team_path):
             "Upload an unseen image; show input, stages, mask and overlay",
             f"Mean final processing: {num(final['mean_time_s'], 4)} s/image",
             f"Lossless RLE: {ratio:.2f}x vs raw uint8; exact decoding",
-            "CI runs tests after push.",
+            f"Small-object removal: {float(speed['speedup']):.2f}x speedup in the measured comparison.",
+            (f"Colab CPU: {colab['seconds']:.2f} s" if valid_colab else "Colab CPU verification pending."),
         ],
     )
     slide_page(
@@ -670,7 +831,10 @@ def build(exp, output, config, team_path):
         [
             "Cracked area is a pixel ratio, not a physical crack-depth measurement.",
             "Scale, lighting and texture can change results.",
-            "Treat the output as an aid to inspection.",
+            ("One truncated development image retained; original test split unchanged."
+             if known_limitation else "Treat the output as an aid to inspection."),
+            (f"DeepCrack: {external['images']} images, IoU {external['mean_iou']:.4f} ± {external['std_iou']:.4f}" if valid_external
+             else "External generalization is not yet measured."),
         ],
     )
     slide.save()

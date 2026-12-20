@@ -3,7 +3,6 @@
 import argparse
 from collections import Counter
 import csv
-import hashlib
 import json
 from pathlib import Path
 import sys
@@ -13,7 +12,7 @@ import cv2
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.config import CONFIGS, NAMES, final_config
+from src.config import CONFIGS, NAMES, final_config, config_fingerprint, verify_frozen_marker
 from src.data import ROOT, SIZE, load_pair, resolve_pairs
 from src.metrics import iou
 from src.pipeline import build_stages
@@ -154,11 +153,10 @@ def evaluate(split, source=None, out=EXP, limit=None):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     config_path = Path(source or CONFIGS / "final.yaml")
-    fingerprint = hashlib.sha256(config_path.read_bytes()).hexdigest()
+    fingerprint = config_fingerprint(config_path)
     freeze_path = out / ".test_opened"
     if split == "test" and freeze_path.exists():
-        if freeze_path.read_text().strip() != fingerprint:
-            raise ValueError("Test was opened with a different config. Do not retune on test.")
+        verify_frozen_marker(config_path, freeze_path)
     cv2.setNumThreads(1)
     wall_start = perf_counter()
     names = list(NAMES)
@@ -244,8 +242,8 @@ def evaluate(split, source=None, out=EXP, limit=None):
     )
     print(f"Full {split} evaluation: {wall_elapsed:.2f} seconds")
     # Reproduction with same hash is allowed; different hash is prohibited.
-    if split == "test":
-        freeze_path.write_text(fingerprint + "\n")
+    if split == "test" and not freeze_path.exists():
+        freeze_path.write_text(fingerprint + "\n", encoding="utf-8")
     return summaries
 
 

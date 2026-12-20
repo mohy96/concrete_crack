@@ -1,6 +1,7 @@
 """Validated, centralized pipeline configuration."""
 
 from pathlib import Path
+import hashlib
 import json
 import yaml
 
@@ -66,3 +67,22 @@ def final_config(source=None, require_frozen=False):
         raise ValueError("Final config is provisional; run development experiments first")
     name = data["pipeline"]
     return name, pipeline_config(name, data["parameters"])
+
+
+def config_fingerprint(path):
+    """Fingerprint the exact configuration text with normalized LF line endings."""
+    raw = Path(path).read_bytes().replace(b"\r\n", b"\n")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def verify_frozen_marker(config_path, marker_path):
+    """Accept legacy Windows/Unix line endings, but no configuration edits."""
+    path, marker = Path(config_path), Path(marker_path)
+    if not marker.is_file():
+        raise FileNotFoundError(f"Missing held-out freeze marker: {marker}")
+    raw = path.read_bytes()
+    lf = raw.replace(b"\r\n", b"\n")
+    hashes = {hashlib.sha256(b).hexdigest() for b in (raw, lf, lf.replace(b"\n", b"\r\n"))}
+    if marker.read_text(encoding="utf-8").strip() not in hashes:
+        raise ValueError("Test was opened with a different config. Do not retune on test.")
+    return config_fingerprint(path)
